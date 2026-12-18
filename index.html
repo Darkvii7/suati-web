@@ -744,7 +744,7 @@ h1, h2, h3, p { margin: 0; }
         <div id="groupContent" class="group-content"></div>
       </div>
       <div id="a3Grabber" class="a3-grabber hidden" role="separator" aria-label="拖动调整上下区域高度"><span></span></div>
-      <div id="quizSwipe" class="quiz-swipe">
+      <div id="quizSwipe" class="quiz-swipe" style="transition: none; transform: translateX(0px);">
         <div id="quizContent" class="quiz-content"></div>
       </div>
     </div>
@@ -1603,6 +1603,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const SYNC = {
     client: null,
     user: null,
+    // allowPush: 是否允许把本机待推送队列上传。
+    //   全新账号/首次登录 → true（把本机记录推上云端）
+    //   已有云端数据的账号（换设备登录）→ false（只拉云端，直到本机产生新变更）
+    allowPush: false,
+    // loginPullPending: 本次登录正在执行「首次拉取」；为真时不允许推送本机旧记录
+    loginPullPending: false,
     busy: false,
     mergeBusy: false,
     status: '未登录',
@@ -1635,15 +1641,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function unitKeyFromId(id) { return String(id); }
   function markDirty(qid, meta) {
+    // 本机产生的任何变更都算“待推送”：答题、收藏、斩题、统计都写进队列。
+    // 队列只记「这次会变化的东西」，具体内容在 pushSync 时从 DB.records 实时取。
     const map = parseJSONSafe(readStore(KEYS.dirty), {});
     const obj = isPlainObject(map) ? map : {};
-    if (qid) {
-      const on = !!(meta && (meta.flagged || meta.mastered));
-      if (on) obj[unitKeyFromId(qid)] = Date.now();
-      else delete obj[unitKeyFromId(qid)];
-    } else {
-      obj.__data = Date.now();
-    }
+    if (qid) obj[unitKeyFromId(qid)] = Date.now();
+    else obj.__data = Date.now();
     writeStore(KEYS.dirty, JSON.stringify(obj), { silent: true });
     schedulePush();
   }
@@ -1671,6 +1674,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const sb = syncClient();
     const user = SYNC.user;
     if (!sb || !user || SYNC.busy || !navigator.onLine) return;
+    // 老账号首次登录：先拉后推；正在等首次拉取时不允许推送本机旧记录
+    if (!SYNC.allowPush && SYNC.loginPullPending) return;
     SYNC.busy = true;
     try {
       const dirty = parseJSONSafe(readStore(KEYS.dirty), {});
@@ -1763,6 +1768,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const user = SYNC.user;
     if (!sb || !user || SYNC.mergeBusy) return;
     SYNC.mergeBusy = true;
+    console.log('[sync] pullAndMerge start uid=' + user.id);
     try {
       // 分页拉全部 progress（PostgREST 单次最多 1000 行）
       let all = [];
@@ -1775,10 +1781,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           .range(from, from + PAGE - 1);
         if (res.error) throw res.error;
         const rows = res.data || [];
+        console.log('[sync] progress page from=' + from + ' rows=' + rows.length + ' raw=' + JSON.stringify(rows.slice(0, 1)));
         all = all.concat(rows);
         if (rows.length < PAGE) break;
       }
+      console.log('[sync] all=' + all.length);
       const changed = applyCloudRecords(all);
+      console.log('[sync] changed=' + changed + ' stats=' + JSON.stringify(DB.stats));
       let dataChanged = false;
       const res2 = await sb.from('user_data').select('stats,settings,updated_at').eq('user_id', user.id).maybeSingle();
       if (!res2.error && res2.data) {
@@ -1794,6 +1803,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           dataChanged = true;
         }
       }
+      if (!SYNC.allowPush) {
+        // 老账号首次登录（或刷新后恢复会话）：本次同步只做「云端 → 本机」。
+        // 拉取完成后才允许本机新变更推送，避免本机旧记录回传覆盖云端。
+        SYNC.allowPush = true;
+        SYNC.loginPullPending = false;
+        // 清空队列，防止本机旧记录在下一次自动推送时被上传
+        writeStore(KEYS.dirty, JSON.stringify({}), { silent: true });
+      }
       setSyncStatus('已同步 ' + new Date().toLocaleTimeString() + (changed ? '（合并 ' + changed + ' 条云端记录）' : ''), 'ok');
       if ((changed || dataChanged) && UI.page === 'page-home') renderHome();
     } catch (e) {
@@ -1807,8 +1824,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!SYNC.user) { showToast('请先登录云同步'); return; }
     if (!navigator.onLine) { setSyncStatus('当前离线，恢复网络后会自动同步', 'plain'); return; }
     setSyncStatus('同步中…', 'plain');
-    await pushSync();
-    await pullAndMerge();
+    // 老账号首次登录：先拉云端（pullAndMerge 完成时才放行本机记录），再推本机变更；
+    // 其它情况：先推后拉（谁新谁赢由 updated_at 决定）。
+    if (!SYNC.allowPush && SYNC.loginPullPending) {
+      await pullAndMerge();
+      await pushSync();
+    } else {
+      await pushSync();
+      await pullAndMerge();
+    }
   }
   function setSyncUser(user) {
     SYNC.user = user || null;
@@ -1825,12 +1849,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         const u = session && session.user ? session.user : null;
         const was = SYNC.user ? SYNC.user.id : '';
         SYNC.user = u;
+        if (!u) SYNC.allowPush = false;
         if (u && u.id !== was) {
+          // 页面刷新/自动续期后恢复会话：这是已在云端同步过的账号，只拉不推
+          SYNC.allowPush = false;
           setTimeout(function () { pullAndMerge(); }, 0);
         }
         renderManage();
       });
       if (user) {
+        SYNC.allowPush = false;
         setTimeout(function () { pullAndMerge(); }, 300);
       }
       window.addEventListener('online', function () {
@@ -1877,10 +1905,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function syncMessage(e, fallback) {
     const msg = (e && e.message) ? String(e.message) : fallback;
     if (/invalid login credentials/i.test(msg)) return '邮箱或密码错误（如未注册请先点「注册」）';
-    if (/email not confirmed/i.test(msg)) return '邮箱未验证，请到邮箱点确认链接，或在 Supabase 后台关闭 Confirm email';
+    if (/email not confirmed/i.test(msg)) return '邮箱未验证，请到邮箱点确认链接，或在 Supabase 后台关闭 Confirm sign up';
     if (/user already registered|already been registered/i.test(msg)) return '该邮箱已注册，请直接登录';
     if (/password/i.test(msg) && /6|short|least/i.test(msg)) return '密码至少 6 位';
     return msg;
+  }
+  // 判断这个账号是否在云端已有数据：'sync' = 云端已有（老账号），'new' = 全新空账号
+  async function detectCloudOwner(uid) {
+    const sb = syncClient();
+    if (!sb || !uid) return 'sync';
+    try {
+      const r1 = await sb.from('progress').select('user_id').eq('user_id', uid).limit(1);
+      if (!r1.error && Array.isArray(r1.data) && r1.data.length) return 'sync';
+      const r2 = await sb.from('user_data').select('user_id').eq('user_id', uid).limit(1);
+      if (!r2.error && Array.isArray(r2.data) && r2.data.length) return 'sync';
+      return 'new';
+    } catch (e) { return 'sync'; }
   }
   async function syncAuth(action) {
     const sb = syncClient();
@@ -1893,6 +1933,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (pwd.length < 6) { alert('密码至少 6 位'); return; }
     setSyncStatus(action === 'register' ? '注册中…' : '登录中…', 'plain');
     try {
+      // 1) 登录/注册前先问云端：本次是「全新账号」还是「已同步过的账号」
+      //    只有全新账号才允许上传本机记录（否则换账号登录会把另一账号的记录传上来）。
+      //    若网络/权限失败，按「已同步过」（只拉不推）处理，最坏情况是记录不丢也不串号。
+      let owner = '';
       if (action === 'register') {
         const res = await sb.auth.signUp({ email: email, password: pwd });
         if (res.error) throw res.error;
@@ -1901,12 +1945,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           return;
         }
         SYNC.user = res.data.session.user;
+        owner = 'new';
       } else {
         const res = await sb.auth.signInWithPassword({ email: email, password: pwd });
         if (res.error) throw res.error;
         SYNC.user = res.data.session.user;
+        owner = await detectCloudOwner(SYNC.user.id);
       }
-      writeStore(KEYS.dirty, JSON.stringify({ __data: Date.now() }), { silent: true });
+      if (owner === 'new') {
+        // 全新账号：本机数据全部推上去
+        SYNC.allowPush = true;
+        SYNC.loginPullPending = false;
+        writeStore(KEYS.dirty, JSON.stringify({ __data: Date.now() }), { silent: true });
+      } else if (!SYNC.allowPush) {
+        // 已有云端数据的账号（换设备登录）：第一轮只拉不推；pullAndMerge 完成后放行本机新变更
+        SYNC.loginPullPending = true;
+        writeStore(KEYS.dirty, JSON.stringify({}), { silent: true });
+      }
+      // 已登录且 allowPush 为真时：保留待推送队列（登录前离线做的题会在本次同步里推上去）
       setSyncStatus('登录成功，正在同步…', 'ok');
       renderManage();
       await syncNow();
@@ -1918,7 +1974,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const sb = syncClient();
     if (!sb) return;
     if (!confirm('退出云同步登录？\n本机数据会保留，只是不再自动同步。')) return;
-    try { await sb.auth.signOut(); } catch (e) { /* ignore */ }
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* ignore */ }
+    // 退出时清空待推送队列：否则换账号登录时，上一个账号的 dirty 会被推到新账号库里
+    writeStore(KEYS.dirty, JSON.stringify({}), { silent: true });
+    SYNC.allowPush = false;
     SYNC.user = null;
     setSyncStatus('已退出登录', 'plain');
     renderManage();
