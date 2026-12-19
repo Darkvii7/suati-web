@@ -607,6 +607,14 @@ h1, h2, h3, p { margin: 0; }
 }
 .list-meta { margin-top: 6px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .list-tip { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 0 2px 10px; }
+.list-crumb-row { display: flex; align-items: center; gap: 6px; margin: 0 2px 6px; min-width: 0; }
+.list-crumb {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px;
+  font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 6px 4px 0;
+}
+.list-crumb svg { width: 16px; height: 16px; display: block; }
+.list-crumb-sep { color: var(--muted); font-size: 12px; }
+.list-crumb-cur { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* manage page */
 .manage-section { padding: 14px; }
@@ -626,6 +634,16 @@ h1, h2, h3, p { margin: 0; }
 }
 .switch.on { background: var(--accent); }
 .switch.on::after { transform: translateX(20px); }
+.seg-group {
+  flex: 0 0 auto; display: inline-flex; border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; background: var(--input);
+}
+.seg-btn {
+  height: 28px; padding: 0 10px; font-size: 12px; color: var(--text-soft);
+  background: transparent; white-space: nowrap; transition: background .15s, color .15s;
+}
+.seg-btn + .seg-btn { border-left: 1px solid var(--border); }
+.seg-btn.active { background: var(--accent); color: var(--on-color); font-weight: 600; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-row .primary-btn, .btn-row .ghost-btn { flex: 1; min-width: 118px; }
 .built-btn { width: 100%; margin-top: 10px; }
@@ -689,7 +707,7 @@ h1, h2, h3, p { margin: 0; }
     <header class="home-top">
       <h1>题库</h1>
       <div class="home-actions">
-        <button type="button" id="homeThemeBtn" class="icon-btn round-btn" aria-label="切换为深色主题" title="切换为深色主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"></path></svg></button>
+        <button type="button" id="homeThemeBtn" class="icon-btn round-btn" aria-label="当前跟随系统主题，点击切换为手动浅色" title="跟随系统主题（点击切换为浅色）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"></path></svg></button>
         <button type="button" id="btnManage" class="pill-btn">备份/管理</button>
         <button type="button" id="btnImportBank" class="icon-btn round-btn primary" data-icon="plus" aria-label="导入题库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
       </div>
@@ -744,7 +762,7 @@ h1, h2, h3, p { margin: 0; }
         <div id="groupContent" class="group-content"></div>
       </div>
       <div id="a3Grabber" class="a3-grabber hidden" role="separator" aria-label="拖动调整上下区域高度"><span></span></div>
-      <div id="quizSwipe" class="quiz-swipe" style="transition: none; transform: translateX(0px);">
+      <div id="quizSwipe" class="quiz-swipe">
         <div id="quizContent" class="quiz-content"></div>
       </div>
     </div>
@@ -787,7 +805,7 @@ h1, h2, h3, p { margin: 0; }
       <span class="topbar-spacer"></span>
     </header>
     <div class="page-scroll" id="manageScroll">
-      <div id="manageContent"><div class="card manage-section"><h3 class="manage-title">显示与练习</h3><div class="setting-row"><div><div class="setting-name">深色模式</div><div class="setting-desc">切换浅色 / 深色主题，刷新后保持</div></div><button type="button" class="switch" data-action="toggle-theme" role="switch" aria-checked="false" aria-label="深色模式"></button></div><div class="setting-row"><div><div class="setting-name">乱序练习</div><div class="setting-desc">点击「开始练习」时按题组打乱顺序，A3/B 同组小问保持连续</div></div><button type="button" class="switch" data-action="toggle-shuffle" role="switch" aria-checked="false" aria-label="乱序练习"></button></div></div><div class="card manage-section"><h3 class="manage-title">数据备份</h3><div class="manage-summary">当前共 2 个题库 · 159 章 · 10,561 题，已做 0 题</div><div class="btn-row"><button type="button" class="primary-btn" data-action="export-backup">导出备份</button><button type="button" class="ghost-btn" data-action="import-backup">导入备份</button></div><button type="button" class="ghost-btn built-btn" data-action="export-built-html">生成内置题库版 HTML</button><div class="hint">「导出备份」保存 JSON 数据；「生成内置题库版 HTML」把当前全部题库直接写进新的 HTML 文件，首次打开自动导入，适合换设备或发给别人。换设备或清理浏览器前，请先导出备份。</div></div><div class="card manage-section"><h3 class="manage-title">云同步</h3><input id="syncEmail" class="sync-input" type="email" inputmode="email" autocomplete="email" placeholder="邮箱"><div class="sync-row"><input id="syncPassword" class="sync-input" type="password" autocomplete="current-password" placeholder="密码（至少 6 位）"></div><div class="btn-row" style="margin-top:10px"><button type="button" class="primary-btn" data-action="sync-login">登录</button><button type="button" class="ghost-btn" data-action="sync-register">注册</button></div><div id="syncStatus" class="sync-status">未登录</div><div class="hint">登录后自动拉取云端记录并与本地合并；未登录时数据仍保存在本机。</div></div><div class="card manage-section"><h3 class="manage-title">题库管理</h3><div class="bank-manage-row"><div class="bank-manage-info"><div class="bank-manage-name">内科学</div><div class="bank-manage-meta">137 章 · 7,855 题</div></div><button type="button" class="small-danger" data-action="delete-bank" data-bank-id="b_mxsst06v_3i4dr">删除</button></div><div class="bank-manage-row"><div class="bank-manage-info"><div class="bank-manage-name">神经病学</div><div class="bank-manage-meta">22 章 · 2,706 题</div></div><button type="button" class="small-danger" data-action="delete-bank" data-bank-id="b_mxsst4ns_lfe8j">删除</button></div></div><div class="card manage-section"><h3 class="manage-title">危险操作</h3><button type="button" class="danger-btn" data-action="clear-all">清空全部数据</button><div class="hint">题库保存在当前浏览器的 IndexedDB 中，做题记录、收藏、斩题和统计保存在 localStorage 中，均不会上传网络。清除浏览器站点数据会导致丢失，请定期导出备份。</div></div></div>
+      <div id="manageContent"><div class="card manage-section"><h3 class="manage-title">显示与练习</h3><div class="setting-row"><div><div class="setting-name">主题</div><div class="setting-desc">跟随系统时随手机深色/浅色模式自动切换；也可手动指定</div></div><div class="seg-group" role="group" aria-label="主题模式"><button type="button" class="seg-btn active" data-action="set-theme" data-theme="auto">跟随系统</button><button type="button" class="seg-btn" data-action="set-theme" data-theme="light">浅色</button><button type="button" class="seg-btn" data-action="set-theme" data-theme="dark">深色</button></div></div><div class="setting-row"><div><div class="setting-name">乱序练习</div><div class="setting-desc">点击「开始练习」时按题组打乱顺序，A3/B 同组小问保持连续</div></div><button type="button" class="switch" data-action="toggle-shuffle" role="switch" aria-checked="false" aria-label="乱序练习"></button></div></div><div class="card manage-section"><h3 class="manage-title">数据备份</h3><div class="manage-summary">当前共 2 个题库 · 159 章 · 10,561 题，已做 0 题</div><div class="btn-row"><button type="button" class="primary-btn" data-action="export-backup">导出备份</button><button type="button" class="ghost-btn" data-action="import-backup">导入备份</button></div><button type="button" class="ghost-btn built-btn" data-action="export-built-html">生成内置题库版 HTML</button><div class="hint">「导出备份」保存 JSON 数据；「生成内置题库版 HTML」把当前全部题库直接写进新的 HTML 文件，首次打开自动导入，适合换设备或发给别人。换设备或清理浏览器前，请先导出备份。</div></div><div class="card manage-section"><h3 class="manage-title">云同步</h3><input id="syncEmail" class="sync-input" type="email" inputmode="email" autocomplete="email" placeholder="邮箱"><div class="sync-row"><input id="syncPassword" class="sync-input" type="password" autocomplete="current-password" placeholder="密码（至少 6 位）"></div><div class="btn-row" style="margin-top:10px"><button type="button" class="primary-btn" data-action="sync-login">登录</button><button type="button" class="ghost-btn" data-action="sync-register">注册</button></div><div id="syncStatus" class="sync-status">未登录</div><div class="hint">登录后自动拉取云端记录并与本地合并；未登录时数据仍保存在本机。</div></div><div class="card manage-section"><h3 class="manage-title">题库管理</h3><div class="bank-manage-row"><div class="bank-manage-info"><div class="bank-manage-name">内科学</div><div class="bank-manage-meta">137 章 · 7,855 题</div></div><button type="button" class="small-danger" data-action="delete-bank" data-bank-id="b_mxsst06v_3i4dr">删除</button></div><div class="bank-manage-row"><div class="bank-manage-info"><div class="bank-manage-name">神经病学</div><div class="bank-manage-meta">22 章 · 2,706 题</div></div><button type="button" class="small-danger" data-action="delete-bank" data-bank-id="b_mxsst4ns_lfe8j">删除</button></div></div><div class="card manage-section"><h3 class="manage-title">危险操作</h3><button type="button" class="danger-btn" data-action="clear-all">清空全部数据</button><div class="hint">题库保存在当前浏览器的 IndexedDB 中，做题记录、收藏、斩题和统计保存在 localStorage 中，均不会上传网络。清除浏览器站点数据会导致丢失，请定期导出备份。</div></div></div>
     </div>
   </section>
 
@@ -873,7 +891,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     favs: new Set(),
     mastered: new Set(),
     stats: {},
-    theme: 'light',
+    theme: 'auto',
     a3split: DEFAULT_SPLIT,
     activeBankId: '',
     settings: { shuffle: false }
@@ -890,6 +908,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       scrollTop: 0
     },
     listType: 'wrong',
+    listChapter: null,
+    listGroups: new Set(),
     quiz: null,
     heartbeatTimer: null,
     sheetOpen: false,
@@ -1478,14 +1498,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* ============================================================
    * 主题 / Toast / 图标
    * ============================================================ */
+  function systemPrefersDark() {
+    try {
+      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch (e) { return false; }
+  }
+  // 实际生效的主题：'auto' 跟随系统；'light' / 'dark' 为手动指定
+  function effectiveTheme() {
+    if (DB.theme === 'dark' || DB.theme === 'light') return DB.theme;
+    return systemPrefersDark() ? 'dark' : 'light';
+  }
   function applyTheme() {
-    document.documentElement.setAttribute('data-theme', DB.theme === 'dark' ? 'dark' : 'light');
+    const eff = effectiveTheme();
+    document.documentElement.setAttribute('data-theme', eff === 'dark' ? 'dark' : 'light');
     updateHomeThemeBtn();
   }
   function updateHomeThemeBtn() {
     const btn = $('#homeThemeBtn');
     if (!btn) return;
-    if (DB.theme === 'dark') {
+    const eff = effectiveTheme();
+    if (DB.theme === 'auto') {
+      btn.innerHTML = eff === 'dark' ? ICON.sun : ICON.moon;
+      btn.setAttribute('aria-label', '当前跟随系统主题，点击切换为手动浅色');
+      btn.title = '跟随系统主题（点击切换为浅色）';
+    } else if (eff === 'dark') {
       btn.innerHTML = ICON.sun;
       btn.setAttribute('aria-label', '切换为浅色主题');
       btn.title = '切换为浅色主题';
@@ -1496,10 +1532,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
   }
   function toggleTheme() {
-    DB.theme = DB.theme === 'dark' ? 'light' : 'dark';
+    // 三态循环：跟随系统 → 浅色 → 深色 → 跟随系统
+    if (DB.theme === 'auto') DB.theme = 'light';
+    else if (DB.theme === 'light') DB.theme = 'dark';
+    else DB.theme = 'auto';
     writeStore(KEYS.theme, DB.theme);
     applyTheme();
     if (UI.page === 'page-manage') renderManage();
+  }
+  // 系统深色/浅色切换时，仅在「跟随系统」模式下实时刷新
+  function initThemeWatcher() {
+    try {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onChange = function () {
+        if (DB.theme === 'auto') applyTheme();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    } catch (e) { /* ignore */ }
   }
   function showToast(msg) {
     const el = $('#toast');
@@ -1586,7 +1636,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const mastArr = parseJSONSafe(readStore(KEYS.mastered), []);
     DB.mastered = new Set(Array.isArray(mastArr) ? mastArr.map(String) : []);
     DB.stats = sanitizeStats(parseJSONSafe(readStore(KEYS.stats), {}));
-    DB.theme = readStore(KEYS.theme) === 'dark' ? 'dark' : 'light';
+    const savedTheme = readStore(KEYS.theme);
+    DB.theme = (savedTheme === 'dark' || savedTheme === 'light' || savedTheme === 'auto') ? savedTheme : 'auto';
     const sp = parseFloat(readStore(KEYS.split));
     DB.a3split = Number.isFinite(sp) ? clamp(sp, 0.20, 0.75) : DEFAULT_SPLIT;
     DB.activeBankId = readStore(KEYS.active) || '';
@@ -2165,6 +2216,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     closeSheetModal();
     resetSwipeState();
     UI.quiz = null;
+    UI.listChapter = null;
     renderHome();
     showPage('page-home');
     const sc = $('#homeScroll');
@@ -2223,6 +2275,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     applyTheme();
     UI.chapter = { bankId: null, ci: -1, filters: { mastery: 'all', type: 'all', category: 'all', mode: 'quick' }, filtered: [], scrollTop: 0 };
     UI.listType = 'wrong';
+    UI.listChapter = null;
+    UI.listGroups.clear();
     UI.quiz = null;
     UI.expandedGroups.clear();
     renderHome();
@@ -2552,6 +2606,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
    * ============================================================ */
   function openList(type) {
     UI.listType = type === 'fav' ? 'fav' : 'wrong';
+    UI.listChapter = null;
+    UI.listGroups.clear();
     renderListPage();
     showPage('page-list');
     const sc = $('#listScroll'); if (sc) sc.scrollTop = 0;
@@ -2563,43 +2619,179 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return all.filter(u => DB.favs.has(u.id));
   }
+  function listChapterKey(bank) {
+    return (bank ? bank.id : '') + '::' + UI.listType;
+  }
   function renderListPage() {
     const bank = activeBank();
     const type = UI.listType;
     const title = type === 'fav' ? '收藏' : '错题';
     $('#listTitle').textContent = title;
     if (!bank) {
+      UI.listChapter = null;
       $('#listContent').innerHTML = '<div class="list-empty"><strong>还没有题库</strong>请先回到首页导入题库。</div>';
       return;
     }
+    // 题库被删除/切换后，当前章节不再有效
+    if (UI.listChapter && UI.listChapter.bankId !== bank.id) UI.listChapter = null;
     const units = getListUnits(bank, type);
     if (!units.length) {
+      UI.listChapter = null;
       $('#listContent').innerHTML = '<div class="list-empty"><strong>暂无' + title + '</strong>' +
         (type === 'wrong' ? '快刷模式答错的题会自动收进这里；之后答对一次就会移出。' : '在做题页点击右上角星标即可收藏题目。') + '</div>';
       return;
     }
-    let html = '<div class="list-tip">' + (type === 'wrong' ? '共 ' + units.length + ' 道错题 · 在快刷中答对一次即移出错题' : '共 ' + units.length + ' 道收藏题 · 点击进入做题') + '</div>';
+
+    // 按章节分组（保持题库中的章节顺序）
+    const byChapter = new Map();
     units.forEach(u => {
-      const ch = bank.chapters[u.ci];
-      const r = getRecord(u.id);
-      let meta = '';
-      if (type === 'wrong' && r) {
-        meta = '<div class="list-meta">上次作答：' + esc(r.lastAnswer || '—') + ' · 累计错 ' + (Number(r.wrongCount) || 0) + ' 次</div>';
-      }
-      html += '<button type="button" class="list-row" data-unit-id="' + esc(u.id) + '">' +
-        '<div class="list-row-top"><span class="type-badge t-' + esc(u.type) + '">' + esc(typeLabel(u.type)) + '</span>' +
-        '<span class="list-chapter">' + esc(ch ? ch.name : '') + '</span>' +
-        '<span class="list-chevron">' + ICON.chevron + '</span></div>' +
-        '<div class="list-stem">' + esc(u.stem || u.groupStem || '（无题干）') + '</div>' + meta + '</button>';
+      const ci = u.ci;
+      let arr = byChapter.get(ci);
+      if (!arr) { arr = []; byChapter.set(ci, arr); }
+      arr.push(u);
     });
+    const infos = [];
+    bank.chapters.forEach((ch, ci) => {
+      const arr = byChapter.get(ci);
+      if (arr && arr.length) infos.push({ ch: ch, ci: ci, count: arr.length, units: arr });
+    });
+
+    // 当前进入的章节（类型变化时重置）
+    if (UI.listChapter && UI.listChapter.type !== type) UI.listChapter = null;
+
+    // 章节内的题目列表
+    if (UI.listChapter) {
+      const sel = infos.find(it => it.ci === UI.listChapter.ci);
+      if (!sel) {
+        UI.listChapter = null;
+      } else {
+        let html = '<div class="list-crumb-row">' +
+          '<button type="button" class="list-crumb" data-list-crumb="1">' + ICON.back + '<span>' + esc(title) + '</span></button>' +
+          '<span class="list-crumb-sep">/</span>' +
+          '<span class="list-crumb-cur">' + esc(chapterDisplayName(sel.ch)) + '</span>' +
+          '</div>';
+        html += '<div class="list-tip">本章共 ' + sel.count + ' 道' + (type === 'fav' ? '收藏题' : '错题') + ' · ' +
+          (type === 'wrong' ? '在快刷中答对一次即移出错题' : '点击进入做题') + '</div>';
+        sel.units.forEach(u => {
+          const r = getRecord(u.id);
+          let meta = '';
+          if (type === 'wrong' && r) {
+            meta = '<div class="list-meta">上次作答：' + esc(r.lastAnswer || '—') + ' · 累计错 ' + (Number(r.wrongCount) || 0) + ' 次</div>';
+          }
+          html += '<button type="button" class="list-row" data-unit-id="' + esc(u.id) + '">' +
+            '<div class="list-row-top"><span class="type-badge t-' + esc(u.type) + '">' + esc(typeLabel(u.type)) + '</span>' +
+            '<span class="list-chapter">' + esc(chapterDisplayName(sel.ch)) + '</span>' +
+            '<span class="list-chevron">' + ICON.chevron + '</span></div>' +
+            '<div class="list-stem">' + esc(u.stem || u.groupStem || '（无题干）') + '</div>' + meta + '</button>';
+        });
+        $('#listContent').innerHTML = html;
+        return;
+      }
+    }
+
+    // 章节分层视图：与首页一致（大章可折叠 → 小章）
+    const gkey = listChapterKey(bank);
+    const qfn = info => {
+      const pct = info.total ? Math.round(info.count * 100 / info.total) : 0;
+      return '<button type="button" class="chapter-row" data-list-chapter="' + info.ci + '">' +
+        '<div class="chapter-top"><span class="chapter-name">' + esc(chapterDisplayName(info.ch)) + '</span>' +
+        '<span class="chapter-count">' + info.count + '/' + info.total + '</span></div>' +
+        '<div class="progress-track"><i style="width:' + pct + '%"></i></div>' +
+        '</button>';
+    };
+    // 各小章节的题量（用于在大章上显示 本地题/总题）
+    const chapterTotals = bank.chapters.map((ch, ci) => getChapterUnits(bank, ci).length);
+    infos.forEach(it => { it.total = chapterTotals[it.ci] || 0; });
+
+    const hasBigGroups = infos.some(info => !!chapterGroupName(info.ch));
+    let html = '';
+    if (hasBigGroups) {
+      const groups = [];
+      const groupMap = new Map();
+      infos.forEach(info => {
+        const g = chapterGroupName(info.ch);
+        if (!g) { groups.push({ name: '', items: [info] }); return; }
+        let grp = groupMap.get(g);
+        if (!grp) { grp = { name: g, items: [] }; groupMap.set(g, grp); groups.push(grp); }
+        grp.items.push(info);
+      });
+      const namedCount = groups.filter(g => !!g.name).length;
+      html += '<div class="list-tip">共 ' + units.length + ' 道' + (type === 'fav' ? '收藏题' : '错题') + ' · 按章节查看（' +
+        (type === 'wrong' ? '在快刷中答对一次即移出错题' : '点击章节查看收藏题') + '）</div>';
+      html += '<div class="section-head"><span class="section-title">' + esc(title) + '章节</span><span class="section-sub">共 ' +
+        namedCount + ' 大章 · ' + infos.length + ' 小章</span></div>';
+      html += '<div class="big-list">';
+      groups.forEach(grp => {
+        if (!grp.name) {
+          html += '<div class="chapter-list">' + grp.items.map(qfn).join('') + '</div>';
+          return;
+        }
+        let cnt = 0, total = 0;
+        grp.items.forEach(it => { cnt += it.count; total += it.total; });
+        const pct = total ? Math.round(cnt * 100 / total) : 0;
+        const key = gkey + '::' + grp.name;
+        const open = UI.listGroups.has(key);
+        html += '<div class="big-group' + (open ? ' open' : '') + '" data-group-key="' + esc(key) + '">' +
+          '<button type="button" class="big-head" data-big-toggle="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="big-chev">' + ICON.chevron + '</span>' +
+          '<span class="big-title"><span class="big-name">' + esc(grp.name) + '</span><span class="big-sub">' + grp.items.length + ' 章</span></span>' +
+          '<span class="big-count">' + cnt + '/' + total + '</span>' +
+          '<span class="progress-track big-progress"><i style="width:' + pct + '%"></i></span>' +
+          '</button>' +
+          '<div class="big-body">' + grp.items.map(qfn).join('') + '</div>' +
+          '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="list-tip">共 ' + units.length + ' 道' + (type === 'fav' ? '收藏题' : '错题') + ' · 按章节查看（' +
+        (type === 'wrong' ? '在快刷中答对一次即移出错题' : '点击章节查看收藏题') + '）</div>';
+      html += '<div class="section-head"><span class="section-title">' + esc(title) + '章节</span><span class="section-sub">共 ' +
+        bank.chapters.length + ' 章</span></div>';
+      html += '<div class="chapter-list">' + infos.map(qfn).join('') + '</div>';
+    }
     $('#listContent').innerHTML = html;
   }
   function onListClick(e) {
+    // 大章折叠
+    const big = e.target.closest('[data-big-toggle]');
+    if (big) {
+      const key = big.getAttribute('data-big-toggle');
+      if (UI.listGroups.has(key)) UI.listGroups.delete(key);
+      else UI.listGroups.add(key);
+      const group = big.closest('.big-group');
+      const open = UI.listGroups.has(key);
+      if (group) group.classList.toggle('open', open);
+      big.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
+    // 返回章节层级
+    const crumb = e.target.closest('[data-list-crumb]');
+    if (crumb) {
+      UI.listChapter = null;
+      renderListPage();
+      const sc = $('#listScroll'); if (sc) sc.scrollTop = 0;
+      return;
+    }
+    // 进入某个小章节
+    const chBtn = e.target.closest('[data-list-chapter]');
+    if (chBtn) {
+      const bank = activeBank();
+      if (!bank) return;
+      UI.listChapter = { bankId: bank.id, type: UI.listType, ci: Number(chBtn.getAttribute('data-list-chapter')) };
+      renderListPage();
+      const sc = $('#listScroll'); if (sc) sc.scrollTop = 0;
+      return;
+    }
+    // 点击某道错题/收藏题进入做题
     const row = e.target.closest('.list-row[data-unit-id]');
     if (!row) return;
     const bank = activeBank();
     if (!bank) return;
-    const units = getListUnits(bank, UI.listType);
+    let units = getListUnits(bank, UI.listType);
+    if (UI.listChapter) {
+      const ci = UI.listChapter.ci;
+      units = units.filter(u => u.ci === ci);
+    }
     const idx = units.findIndex(u => u.id === row.dataset.unitId);
     if (idx < 0) return;
     startQuiz(units, idx, 'quick', { type: 'list', listType: UI.listType }, UI.listType === 'fav' ? '收藏' : '错题');
@@ -2934,7 +3126,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (UI.page !== 'page-quiz' || UI.sheetOpen) return;
       if (st.idx !== fromIdx || !st.answered || st.result !== 'correct') return;
       goQuizRelative(1);
-    }, 800);
+    }, 300);
   }
   function gradeSelection(q) {
     const st = UI.quiz;
@@ -3269,7 +3461,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const sc = $('#manageScroll'); if (sc) sc.scrollTop = 0;
   }
   function renderManage() {
-    const dark = DB.theme === 'dark';
+    const dark = effectiveTheme() === 'dark';
+    const themeMode = DB.theme === 'dark' || DB.theme === 'light' ? DB.theme : 'auto';
     const shuffle = !!DB.settings.shuffle;
     // 正在输入邮箱/密码时（如输入法组合态）不要整页重绘，避免输入框丢焦点
     const ae = document.activeElement;
@@ -3286,8 +3479,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     let html = '';
 
     html += '<div class="card manage-section"><h3 class="manage-title">显示与练习</h3>' +
-      '<div class="setting-row"><div><div class="setting-name">深色模式</div><div class="setting-desc">切换浅色 / 深色主题，刷新后保持</div></div>' +
-      '<button type="button" class="switch' + (dark ? ' on' : '') + '" data-action="toggle-theme" role="switch" aria-checked="' + (dark ? 'true' : 'false') + '" aria-label="深色模式"></button></div>' +
+      '<div class="setting-row"><div><div class="setting-name">主题</div><div class="setting-desc">跟随系统时随手机深色/浅色模式自动切换；也可手动指定</div></div>' +
+      '<div class="seg-group" role="group" aria-label="主题模式">' +
+      '<button type="button" class="seg-btn' + (themeMode === 'auto' ? ' active' : '') + '" data-action="set-theme" data-theme="auto">跟随系统</button>' +
+      '<button type="button" class="seg-btn' + (themeMode === 'light' ? ' active' : '') + '" data-action="set-theme" data-theme="light">浅色</button>' +
+      '<button type="button" class="seg-btn' + (themeMode === 'dark' ? ' active' : '') + '" data-action="set-theme" data-theme="dark">深色</button>' +
+      '</div></div>' +
       '<div class="setting-row"><div><div class="setting-name">乱序练习</div><div class="setting-desc">点击「开始练习」时按题组打乱顺序，A3/B 同组小问保持连续</div></div>' +
       '<button type="button" class="switch' + (shuffle ? ' on' : '') + '" data-action="toggle-shuffle" role="switch" aria-checked="' + (shuffle ? 'true' : 'false') + '" aria-label="乱序练习"></button></div>' +
       '</div>';
@@ -3330,6 +3527,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const action = btn.dataset.action;
     if (action === 'toggle-theme') {
       toggleTheme();
+    } else if (action === 'set-theme') {
+      const mode = btn.dataset.theme;
+      DB.theme = (mode === 'dark' || mode === 'light') ? mode : 'auto';
+      writeStore(KEYS.theme, DB.theme);
+      applyTheme();
+      renderManage();
+      showToast(DB.theme === 'auto' ? '主题已设为跟随系统' : (DB.theme === 'dark' ? '主题已设为深色' : '主题已设为浅色'));
     } else if (action === 'toggle-shuffle') {
       DB.settings.shuffle = !DB.settings.shuffle;
       writeStore(KEYS.settings, JSON.stringify(DB.settings));
@@ -3528,6 +3732,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       DB.activeBankId = '';
     }
     applyTheme();
+    initThemeWatcher();
     bindEvents();
     renderHome();
     showPage('page-home');
