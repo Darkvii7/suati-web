@@ -83,7 +83,12 @@ body {
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* 全局 UI 文字不可复制/选中；仅刷题页的题干、选项、答案、解析单独放开（见 .copyable 规则） */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
+input, textarea { -webkit-user-select: text; user-select: text; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
 button:focus-visible, .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 h1, h2, h3, p { margin: 0; }
@@ -414,12 +419,16 @@ h1, h2, h3, p { margin: 0; }
   flex: 1; min-height: 0; position: relative;
   display: flex; flex-direction: column; overflow: hidden;
   touch-action: pan-y;
+  /* 刷题区触摸时抑制浏览器长按选词/菜单，避免手指按在文字上就抢走滑动；文本仍可选 */
+  -webkit-touch-callout: none;
 }
 .quiz-swipe {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
   -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   will-change: transform; background: transparent;
 }
+/* 滑动进行中临时禁止题面选词（触摸按下瞬间 ~300ms），避免浏览器拖选文字导致切题中断 */
+.quiz-swipe.swipe-nosel, .quiz-swipe.swipe-nosel * { -webkit-user-select: none !important; user-select: none !important; }
 .quiz-content { padding: 10px 16px 26px; }
 .quiz-stage.is-group .quiz-swipe {
   flex: 0 0 auto; background: var(--card);
@@ -441,7 +450,7 @@ h1, h2, h3, p { margin: 0; }
   font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
   margin-top: 1px;
 }
-.group-opt-text { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.group-opt-text { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: break-word; user-select: text; -webkit-user-select: text; }
 
 .a3-grabber {
   flex: 0 0 26px; height: 26px; display: flex; align-items: center; justify-content: center;
@@ -563,7 +572,7 @@ h1, h2, h3, p { margin: 0; }
 .ans-value.short { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.75; color: var(--text); letter-spacing: 0; }
 .analysis-text { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.75; color: var(--text-soft); }
 .analysis-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
-.analysis-body { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.analysis-body { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; user-select: text; -webkit-user-select: text; }
 .analysis-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
 .master-btn {
   height: 30px; padding: 0 14px; border-radius: 15px;
@@ -713,7 +722,7 @@ h1, h2, h3, p { margin: 0; }
       </div>
     </header>
     <div class="page-scroll home-scroll" id="homeScroll">
-      <div id="homeContent"><div class="bank-tabs" id="bankTabs"><div class="bank-tab"><button type="button" class="bank-tab-main" data-bank="b_mxsst06v_3i4dr" title="内科学">内科学</button><button type="button" class="bank-tab-del" data-del-bank="b_mxsst06v_3i4dr" aria-label="删除题库 内科学">×</button></div><div class="bank-tab active"><button type="button" class="bank-tab-main" data-bank="b_mxsst4ns_lfe8j" title="神经病学">神经病学</button><button type="button" class="bank-tab-del" data-del-bank="b_mxsst4ns_lfe8j" aria-label="删除题库 神经病学">×</button></div></div><div class="card stats-card"><div class="stats-head"><span class="stats-title">今日统计</span><span class="stats-date">12月19日 周六</span></div><div class="stats-grid"><div class="stat-item"><div class="stat-value">00:00</div><div class="stat-label">今日答题时长</div></div><div class="stat-item"><div class="stat-value">0</div><div class="stat-label">今日做题数</div></div><div class="stat-item"><div class="stat-value">0%</div><div class="stat-label">今日正确率</div></div><div class="stat-item"><div class="stat-value">0</div><div class="stat-label">累计做题数</div></div></div></div><div class="quick-row"><button type="button" class="quick-entry" data-list="wrong"><span class="quick-circle wrong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg><span class="quick-badge">0</span></span><span class="quick-label">错题</span></button><button type="button" class="quick-entry" data-list="fav"><span class="quick-circle fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.6 5.2 5.8.8-4.2 4.1 1 5.7-5.2-2.7-5.2 2.7 1-5.7L3.6 9.6l5.8-.8z"></path></svg><span class="quick-badge">0</span></span><span class="quick-label">收藏</span></button></div><div class="section-head"><span class="section-title">章节列表</span><span class="section-sub">共 22 章 · 2,706 题</span></div><div class="chapter-list"><button type="button" class="chapter-row" data-chapter="0"><div class="chapter-top"><span class="chapter-name">1神经系统的解剖、生理及病损的定位诊断</span><span class="chapter-count">0/382</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="1"><div class="chapter-top"><span class="chapter-name">2神经系统疾病的常见症状和体征</span><span class="chapter-count">0/196</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="2"><div class="chapter-top"><span class="chapter-name">3神经系统疾病的病史采集和体格检查</span><span class="chapter-count">0/123</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="3"><div class="chapter-top"><span class="chapter-name">4神经系统疾病的辅助检查</span><span class="chapter-count">0/86</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="4"><div class="chapter-top"><span class="chapter-name">5神经心理学检查</span><span class="chapter-count">0/4</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="5"><div class="chapter-top"><span class="chapter-name">6神经系统疾病的诊断原则</span><span class="chapter-count">0/35</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="6"><div class="chapter-top"><span class="chapter-name">7头痛</span><span class="chapter-count">0/72</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="7"><div class="chapter-top"><span class="chapter-name">8脑血管疾病</span><span class="chapter-count">0/261</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="8"><div class="chapter-top"><span class="chapter-name">9脑血管病的介入诊疗</span><span class="chapter-count">0/9</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="9"><div class="chapter-top"><span class="chapter-name">10认知障碍疾病+运动神经元病</span><span class="chapter-count">0/128</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="10"><div class="chapter-top"><span class="chapter-name">11中枢神经系统感染性疾病+自身免疫性脑炎</span><span class="chapter-count">0/189</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="11"><div class="chapter-top"><span class="chapter-name">12中枢神经系统脱髓鞘疾病</span><span class="chapter-count">0/132</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="12"><div class="chapter-top"><span class="chapter-name">13运动障碍性疾病</span><span class="chapter-count">0/76</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="13"><div class="chapter-top"><span class="chapter-name">14癫痫</span><span class="chapter-count">0/196</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="14"><div class="chapter-top"><span class="chapter-name">15脊髓疾病</span><span class="chapter-count">0/136</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="15"><div class="chapter-top"><span class="chapter-name">16周围神经疾病</span><span class="chapter-count">0/148</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="16"><div class="chapter-top"><span class="chapter-name">17自主神经系统疾病</span><span class="chapter-count">0/70</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="17"><div class="chapter-top"><span class="chapter-name">18神经-肌肉接头和肌肉疾病</span><span class="chapter-count">0/228</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="18"><div class="chapter-top"><span class="chapter-name">19神经系统遗传病</span><span class="chapter-count">0/58</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="19"><div class="chapter-top"><span class="chapter-name">20神经系统发育异常性疾病</span><span class="chapter-count">0/63</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="20"><div class="chapter-top"><span class="chapter-name">21睡眠障碍</span><span class="chapter-count">0/56</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="21"><div class="chapter-top"><span class="chapter-name">22内科系统疾病的神经系统并发症</span><span class="chapter-count">0/58</span></div><div class="progress-track"><i style="width:0%"></i></div></button></div></div>
+      <div id="homeContent"><div class="bank-tabs" id="bankTabs"><div class="bank-tab"><button type="button" class="bank-tab-main" data-bank="b_mxsst06v_3i4dr" title="内科学">内科学</button><button type="button" class="bank-tab-del" data-del-bank="b_mxsst06v_3i4dr" aria-label="删除题库 内科学">×</button></div><div class="bank-tab active"><button type="button" class="bank-tab-main" data-bank="b_mxsst4ns_lfe8j" title="神经病学">神经病学</button><button type="button" class="bank-tab-del" data-del-bank="b_mxsst4ns_lfe8j" aria-label="删除题库 神经病学">×</button></div></div><div class="card stats-card"><div class="stats-head"><span class="stats-title">今日统计</span><span class="stats-date">12月20日 周日</span></div><div class="stats-grid"><div class="stat-item"><div class="stat-value">00:00</div><div class="stat-label">今日答题时长</div></div><div class="stat-item"><div class="stat-value">0</div><div class="stat-label">今日做题数</div></div><div class="stat-item"><div class="stat-value">0%</div><div class="stat-label">今日正确率</div></div><div class="stat-item"><div class="stat-value">0</div><div class="stat-label">累计做题数</div></div></div></div><div class="quick-row"><button type="button" class="quick-entry" data-list="wrong"><span class="quick-circle wrong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg><span class="quick-badge">0</span></span><span class="quick-label">错题</span></button><button type="button" class="quick-entry" data-list="fav"><span class="quick-circle fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.6 5.2 5.8.8-4.2 4.1 1 5.7-5.2-2.7-5.2 2.7 1-5.7L3.6 9.6l5.8-.8z"></path></svg><span class="quick-badge">0</span></span><span class="quick-label">收藏</span></button></div><div class="section-head"><span class="section-title">章节列表</span><span class="section-sub">共 22 章 · 2,706 题</span></div><div class="chapter-list"><button type="button" class="chapter-row" data-chapter="0"><div class="chapter-top"><span class="chapter-name">1神经系统的解剖、生理及病损的定位诊断</span><span class="chapter-count">0/382</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="1"><div class="chapter-top"><span class="chapter-name">2神经系统疾病的常见症状和体征</span><span class="chapter-count">0/196</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="2"><div class="chapter-top"><span class="chapter-name">3神经系统疾病的病史采集和体格检查</span><span class="chapter-count">0/123</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="3"><div class="chapter-top"><span class="chapter-name">4神经系统疾病的辅助检查</span><span class="chapter-count">0/86</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="4"><div class="chapter-top"><span class="chapter-name">5神经心理学检查</span><span class="chapter-count">0/4</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="5"><div class="chapter-top"><span class="chapter-name">6神经系统疾病的诊断原则</span><span class="chapter-count">0/35</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="6"><div class="chapter-top"><span class="chapter-name">7头痛</span><span class="chapter-count">0/72</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="7"><div class="chapter-top"><span class="chapter-name">8脑血管疾病</span><span class="chapter-count">0/261</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="8"><div class="chapter-top"><span class="chapter-name">9脑血管病的介入诊疗</span><span class="chapter-count">0/9</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="9"><div class="chapter-top"><span class="chapter-name">10认知障碍疾病+运动神经元病</span><span class="chapter-count">0/128</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="10"><div class="chapter-top"><span class="chapter-name">11中枢神经系统感染性疾病+自身免疫性脑炎</span><span class="chapter-count">0/189</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="11"><div class="chapter-top"><span class="chapter-name">12中枢神经系统脱髓鞘疾病</span><span class="chapter-count">0/132</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="12"><div class="chapter-top"><span class="chapter-name">13运动障碍性疾病</span><span class="chapter-count">0/76</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="13"><div class="chapter-top"><span class="chapter-name">14癫痫</span><span class="chapter-count">0/196</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="14"><div class="chapter-top"><span class="chapter-name">15脊髓疾病</span><span class="chapter-count">0/136</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="15"><div class="chapter-top"><span class="chapter-name">16周围神经疾病</span><span class="chapter-count">0/148</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="16"><div class="chapter-top"><span class="chapter-name">17自主神经系统疾病</span><span class="chapter-count">0/70</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="17"><div class="chapter-top"><span class="chapter-name">18神经-肌肉接头和肌肉疾病</span><span class="chapter-count">0/228</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="18"><div class="chapter-top"><span class="chapter-name">19神经系统遗传病</span><span class="chapter-count">0/58</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="19"><div class="chapter-top"><span class="chapter-name">20神经系统发育异常性疾病</span><span class="chapter-count">0/63</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="20"><div class="chapter-top"><span class="chapter-name">21睡眠障碍</span><span class="chapter-count">0/56</span></div><div class="progress-track"><i style="width:0%"></i></div></button><button type="button" class="chapter-row" data-chapter="21"><div class="chapter-top"><span class="chapter-name">22内科系统疾病的神经系统并发症</span><span class="chapter-count">0/58</span></div><div class="progress-track"><i style="width:0%"></i></div></button></div></div>
     </div>
   </section>
 
@@ -805,7 +814,7 @@ h1, h2, h3, p { margin: 0; }
       <span class="topbar-spacer"></span>
     </header>
     <div class="page-scroll" id="manageScroll">
-      <div id="manageContent"><div class="card manage-section"><h3 class="manage-title">显示与练习</h3><div class="setting-row"><div><div class="setting-name">主题</div><div class="setting-desc">跟随系统时随手机深色/浅色模式自动切换；也可手动指定</div></div><div class="seg-group" role="group" aria-label="主题模式"><button type="button" class="seg-btn active" data-action="set-theme" data-theme="auto">跟随系统</button><button type="button" class="seg-btn" data-action="set-theme" data-theme="light">浅色</button><button type="button" class="seg-btn" data-action="set-theme" data-theme="dark">深色</button></div></div><div class="setting-row"><div><div class="setting-name">乱序练习</div><div class="setting-desc">点击「开始练习」时按题组打乱顺序，A3/B 同组小问保持连续</div></div><button type="button" class="switch" data-action="toggle-shuffle" role="switch" aria-checked="false" aria-label="乱序练习"></button></div></div><div class="card manage-section"><h3 class="manage-title">数据备份</h3><div class="manage-summary">当前共 2 个题库 · 159 章 · 10,561 题，已做 0 题</div><div class="btn-row"><button type="button" class="primary-btn" data-action="export-backup">导出备份</button><button type="button" class="ghost-btn" data-action="import-backup">导入备份</button></div><button type="button" class="ghost-btn built-btn" data-action="export-built-html">生成内置题库版 HTML</button><div class="hint">「导出备份」保存 JSON 数据；「生成内置题库版 HTML」把当前全部题库直接写进新的 HTML 文件，首次打开自动导入，适合换设备或发给别人。换设备或清理浏览器前，请先导出备份。</div></div><div class="card manage-section"><h3 class="manage-title">云同步</h3><input id="syncEmail" class="sync-input" type="email" inputmode="email" autocomplete="email" placeholder="邮箱"><div class="sync-row"><input id="syncPassword" class="sync-input" type="password" autocomplete="current-password" placeholder="密码（至少 6 位）"></div><div class="btn-row" style="margin-top:10px"><button type="button" class="primary-btn" data-action="sync-login">登录</button><button type="button" class="ghost-btn" data-action="sync-register">注册</button></div><div id="syncStatus" class="sync-status">未登录</div><div class="hint">登录后自动拉取云端记录并与本地合并；未登录时数据仍保存在本机。</div></div><div class="card manage-section"><h3 class="manage-title">题库管理</h3><div class="bank-manage-row"><div class="bank-manage-info"><div class="bank-manage-name">内科学</div><div class="bank-manage-meta">137 章 · 7,855 题</div></div><button type="button" class="small-danger" data-action="delete-bank" data-bank-id="b_mxsst06v_3i4dr">删除</button></div><div class="bank-manage-row"><div class="bank-manage-info"><div class="bank-manage-name">神经病学</div><div class="bank-manage-meta">22 章 · 2,706 题</div></div><button type="button" class="small-danger" data-action="delete-bank" data-bank-id="b_mxsst4ns_lfe8j">删除</button></div></div><div class="card manage-section"><h3 class="manage-title">危险操作</h3><button type="button" class="danger-btn" data-action="clear-all">清空全部数据</button><div class="hint">题库保存在当前浏览器的 IndexedDB 中，做题记录、收藏、斩题和统计保存在 localStorage 中，均不会上传网络。清除浏览器站点数据会导致丢失，请定期导出备份。</div></div></div>
+      <div id="manageContent"><div class="card manage-section"><h3 class="manage-title">显示与练习</h3><div class="setting-row"><div><div class="setting-name">主题</div><div class="setting-desc">跟随系统时随手机深色/浅色模式自动切换；也可手动指定</div></div><div class="seg-group" role="group" aria-label="主题模式"><button type="button" class="seg-btn active" data-action="set-theme" data-theme="auto">跟随系统</button><button type="button" class="seg-btn" data-action="set-theme" data-theme="light">浅色</button><button type="button" class="seg-btn" data-action="set-theme" data-theme="dark">深色</button></div></div><div class="setting-row"><div><div class="setting-name">乱序练习</div><div class="setting-desc">点击「开始练习」时按题组打乱顺序，A3/B 同组小问保持连续</div></div><button type="button" class="switch" data-action="toggle-shuffle" role="switch" aria-checked="false" aria-label="乱序练习"></button></div></div><div class="card manage-section"><h3 class="manage-title">数据备份</h3><div class="manage-summary">当前共 2 个题库 · 159 章 · 10,561 题，已做 0 题</div><div class="btn-row"><button type="button" class="primary-btn" data-action="export-backup">导出备份</button><button type="button" class="ghost-btn" data-action="import-backup">导入备份</button></div><button type="button" class="ghost-btn" data-action="export-records">只导出做题记录（不含题库）</button><button type="button" class="ghost-btn built-btn" data-action="export-built-html">生成内置题库版 HTML</button><div class="hint">「导出备份」保存完整 JSON（题库 + 做题记录 + 收藏 + 斩题 + 统计）；「只导出做题记录」体积很小，适合每周备份进度，恢复时题库保持不变；「生成内置题库版 HTML」把题库直接写进新的 HTML 文件，首次打开自动导入。换设备或清理浏览器前，请先导出备份。</div></div><div class="card manage-section"><h3 class="manage-title">云同步</h3><input id="syncEmail" class="sync-input" type="email" inputmode="email" autocomplete="email" placeholder="邮箱"><div class="sync-row"><input id="syncPassword" class="sync-input" type="password" autocomplete="current-password" placeholder="密码（至少 6 位）"></div><div class="btn-row" style="margin-top:10px"><button type="button" class="primary-btn" data-action="sync-login">登录</button><button type="button" class="ghost-btn" data-action="sync-register">注册</button></div><div id="syncStatus" class="sync-status">未登录</div><div class="hint">登录后自动拉取云端记录并与本地合并；未登录时数据仍保存在本机。</div></div><div class="card manage-section"><h3 class="manage-title">题库管理</h3><div class="bank-manage-row"><div class="bank-manage-info"><div class="bank-manage-name">内科学</div><div class="bank-manage-meta">137 章 · 7,855 题</div></div><button type="button" class="small-danger" data-action="delete-bank" data-bank-id="b_mxsst06v_3i4dr">删除</button></div><div class="bank-manage-row"><div class="bank-manage-info"><div class="bank-manage-name">神经病学</div><div class="bank-manage-meta">22 章 · 2,706 题</div></div><button type="button" class="small-danger" data-action="delete-bank" data-bank-id="b_mxsst4ns_lfe8j">删除</button></div></div><div class="card manage-section"><h3 class="manage-title">危险操作</h3><button type="button" class="danger-btn" data-action="clear-all">清空全部数据</button><div class="hint">题库保存在当前浏览器的 IndexedDB 中，做题记录、收藏、斩题和统计保存在 localStorage 中，均不会上传网络。清除浏览器站点数据会导致丢失，请定期导出备份。</div></div></div>
     </div>
   </section>
 
@@ -1710,14 +1719,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }, 1500);
   }
   function recToRow(uid, qid, rec) {
-    if (!rec) return null;
+    // 收藏/斩题的真实来源是 DB.favs / DB.mastered（不是 DB.records 里的字段）；
+    // rec 可能为 null（只收藏/斩题、还没答过题的题）。
+    const key = String(qid);
+    const flagged = DB.favs.has(key);
+    const mastered = DB.mastered.has(key);
+    if (!rec) {
+      // 没有作答记录：用旧时间戳占位，题上只有 flagged/mastered 状态
+      return {
+        user_id: uid,
+        qid: key,
+        selected: [],
+        correct: false,
+        flagged: flagged,
+        mastered: mastered,
+        updated_at: new Date(0).toISOString()
+      };
+    }
     return {
       user_id: uid,
-      qid: String(qid),
+      qid: key,
       selected: rec.lastAnswer ? String(rec.lastAnswer).split('').filter(Boolean) : [],
       correct: rec.lastResult === 'correct',
-      flagged: !!rec.flagged,
-      mastered: !!rec.mastered,
+      flagged: flagged,
+      mastered: mastered,
       updated_at: new Date(Number(rec.lastTime) || Date.now()).toISOString()
     };
   }
@@ -1736,8 +1761,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       const rows = [];
       keys.forEach(function (k) {
         if (k === '__data') return;
-        const rec = DB.records[k];
-        if (rec) rows.push(recToRow(user.id, k, rec));
+        // dirty 里的每个 key 都推一行：
+        //  - 有作答记录 → 正常行（含收藏/斩题最新状态）
+        //  - 只有收藏/斩题（没作答过）→ 占位行（updated_at=1970，不会被当成作答记录）
+        //  - 取消收藏/斩题或重置记录后 → 占位行（把云端的标记清掉）
+        rows.push(recToRow(user.id, k, DB.records[k]));
       });
       if (rows.length) {
         const CHUNK = 500;
@@ -1778,21 +1806,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       const key = String(r.qid);
       const cloudTime = Date.parse(r.updated_at) || 0;
       const local = DB.records[key];
-      if (local && (Number(local.lastTime) || 0) > cloudTime) return;
-      const sel = Array.isArray(r.selected) ? r.selected.join('') : (r.selected ? String(r.selected) : '');
-      const rec = {
-        correctCount: local ? (Number(local.correctCount) || 0) : 0,
-        wrongCount: local ? (Number(local.wrongCount) || 0) : 0,
-        lastResult: r.correct ? 'correct' : 'wrong',
-        lastAnswer: sel,
-        lastTime: cloudTime || (local ? Number(local.lastTime) || 0 : Date.now()),
-        flagged: !!r.flagged,
-        mastered: !!r.mastered
-      };
-      if (!local) { if (rec.lastResult === 'correct') rec.correctCount = 1; else rec.wrongCount = 1; }
-      DB.records[key] = rec;
-      if (rec.flagged) DB.favs.add(key); else DB.favs.delete(key);
-      if (rec.mastered) DB.mastered.add(key); else DB.mastered.delete(key);
+      const localTime = local ? (Number(local.lastTime) || 0) : 0;
+      const hasCloudAnswer = cloudTime > 0;
+      const cloudNewer = hasCloudAnswer && cloudTime > localTime;
+      // 1) 作答记录：只在云端有作答且比本机新时写入；本机更新的保留本机。
+      if (cloudNewer) {
+        const sel = Array.isArray(r.selected) ? r.selected.join('') : (r.selected ? String(r.selected) : '');
+        const rec = {
+          correctCount: local ? (Number(local.correctCount) || 0) : 0,
+          wrongCount: local ? (Number(local.wrongCount) || 0) : 0,
+          lastResult: r.correct ? 'correct' : 'wrong',
+          lastAnswer: sel,
+          lastTime: cloudTime
+        };
+        if (!local) { if (rec.lastResult === 'correct') rec.correctCount = 1; else rec.wrongCount = 1; }
+        DB.records[key] = rec;
+        changed++;
+      }
+      // 2) 收藏 / 斩题：云端有作答的行（含一直以来的旧行）或占位行（只有收藏/斩题）都应用；
+      //    占位行不参与“本机更新保留本机”的胜负判定，只影响收藏/斩题状态。
+      if (r.flagged) DB.favs.add(key); else DB.favs.delete(key);
+      if (r.mastered) DB.mastered.add(key); else DB.mastered.delete(key);
       changed++;
     });
     if (changed) {
@@ -2287,37 +2321,40 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* ============================================================
    * 备份 / 恢复 / 导入
    * ============================================================ */
-  function buildBackup() {
+  function buildBackup(opts) {
+    const withBanks = !(opts && opts.recordsOnly);
+    const data = {
+      records: DB.records,
+      favs: Array.from(DB.favs),
+      mastered: Array.from(DB.mastered),
+      stats: DB.stats,
+      theme: DB.theme,
+      a3split: DB.a3split,
+      activeBankId: DB.activeBankId,
+      settings: DB.settings
+    };
+    if (withBanks) data.banks = DB.banks;
     return {
       app: APP_TAG,
       version: 1,
+      recordsOnly: !withBanks,
       exportedAt: new Date().toISOString(),
-      data: {
-        banks: DB.banks,
-        records: DB.records,
-        favs: Array.from(DB.favs),
-        mastered: Array.from(DB.mastered),
-        stats: DB.stats,
-        theme: DB.theme,
-        a3split: DB.a3split,
-        activeBankId: DB.activeBankId,
-        settings: DB.settings
-      }
+      data: data
     };
   }
-  function exportBackup() {
+  function exportBackup(recordsOnly) {
     try {
-      const payload = JSON.stringify(buildBackup());
+      const payload = JSON.stringify(buildBackup({ recordsOnly: !!recordsOnly }));
       const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = '医学刷题备份_' + dateKey() + '.json';
+      a.download = (recordsOnly ? '医学刷题做题记录_' : '医学刷题备份_') + dateKey() + '.json';
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 1500);
-      showToast('备份已导出');
+      showToast(recordsOnly ? '做题记录已导出（不含题库）' : '备份已导出');
       return true;
     } catch (e) {
       alert('导出备份失败：' + (e && e.message ? e.message : '未知错误'));
@@ -2361,23 +2398,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return false;
     }
     const d = payload.data;
-    if (!Array.isArray(d.banks)) { alert('备份文件格式不正确：缺少题库数据'); return false; }
-    if (!confirm('导入备份将覆盖当前全部数据，确定继续？')) return false;
+    const recordsOnly = !Array.isArray(d.banks);
+    if (recordsOnly) {
+      // 只含做题记录的备份：不能覆盖题库，只在当前已有题库时合并恢复记录
+      if (!DB.banks.length) { alert('这是仅含做题记录的备份文件，当前还没有题库，请先导入题库再恢复'); return false; }
+      if (!confirm('导入做题记录将覆盖当前的做题记录、收藏、斩题和统计（题库保持不变），确定继续？')) return false;
+    } else {
+      if (!confirm('导入备份将覆盖当前全部数据，确定继续？')) return false;
+    }
 
-    const banks = sanitizeBanks(d.banks);
+    const banks = recordsOnly ? DB.banks : sanitizeBanks(d.banks);
     const records = sanitizeRecords(d.records);
     const favs = Array.isArray(d.favs) ? d.favs.map(String) : [];
     const mastered = Array.isArray(d.mastered) ? d.mastered.map(String) : [];
     const stats = sanitizeStats(d.stats);
-    const theme = d.theme === 'dark' ? 'dark' : 'light';
+    const theme = (d.theme === 'dark' || d.theme === 'light' || d.theme === 'auto') ? d.theme : 'light';
     const sp = parseFloat(d.a3split);
     const split = Number.isFinite(sp) ? clamp(sp, 0.20, 0.75) : DEFAULT_SPLIT;
     let activeId = String(d.activeBankId || '');
-    if (!banks.some(b => b.id === activeId)) activeId = banks.length ? banks[0].id : '';
+    if (!banks.some(b => b.id === activeId)) activeId = banks.length ? banks[0].id : (DB.activeBankId || '');
     const settings = { shuffle: !!(isPlainObject(d.settings) && d.settings.shuffle) };
 
-    const savedBanks = await saveBanksPersist(banks);
-    if (!savedBanks) return false;
+    if (!recordsOnly) {
+      const savedBanks = await saveBanksPersist(banks);
+      if (!savedBanks) return false;
+    }
     writeStore(KEYS.records, JSON.stringify(records));
     writeStore(KEYS.favs, JSON.stringify(favs));
     writeStore(KEYS.mastered, JSON.stringify(mastered));
@@ -2400,7 +2445,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     clearAllCache();
     applyTheme();
     goHome();
-    showToast('备份已恢复');
+    showToast(recordsOnly ? '做题记录已恢复（题库未变）' : '备份已恢复');
     return true;
   }
   async function importQuestionData(data) {
@@ -2568,6 +2613,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!confirm('重置本章做题记录？')) return;
     ctx.units.forEach(u => { delete DB.records[u.id]; });
     persistRecords();
+    // 逐题入队，让云端也同步清除本章做题记录（推占位行）
+    ctx.units.forEach(u => { if (u && u.id) markDirty(u.id); });
     markDirty(null);
     renderChapterPage();
     showToast('已重置本章做题记录');
@@ -3323,7 +3370,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   /* ---------- 横向滑动切题 ---------- */
-  const SW = { active: false, id: null, x0: 0, y0: 0, dx: 0, dy: 0, axis: null, drag: false, downT: 0, animating: false, token: 0 };
+  const SW = { active: false, id: null, x0: 0, y0: 0, dx: 0, dy: 0, axis: null, drag: false, downT: 0, animating: false, token: 0, selectionAtDown: false };
   function resetSwipeVisual() {
     const el = $('#quizSwipe');
     if (!el) return;
@@ -3337,8 +3384,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     SW.id = null;
     SW.axis = null;
     SW.drag = false;
+    SW.selectionAtDown = false;
     SW.dx = 0; SW.dy = 0;
     SW.animating = false;
+    clearSwipeNoSel();
     resetSwipeVisual();
   }
   function reboundSwipe() {
@@ -3347,6 +3396,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     el.style.transition = 'transform .24s cubic-bezier(.2,.9,.3,1.12), opacity .2s ease';
     el.style.transform = 'translateX(0)';
     el.style.opacity = '';
+  }
+  function hasTextSelection() {
+    if (!window.getSelection) return false;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
+    return !!String(sel).trim();
+  }
+  // 横向滑动期间临时禁用题面文字选择：手指按在可复制的题干/选项上时，浏览器不会开始「拖选文字」，
+  // 因此不会发 pointercancel 打断切题（答错后滑不动的主因）；按住不动超过 ~300ms 仍会恢复为可选，
+  // 长按/拖选复制文字照常可用。
+  let swipeNoSelTimer = null;
+  function setSwipeNoSel(on) {
+    const c = $('#quizSwipe');
+    if (!c) return;
+    c.classList.toggle('swipe-nosel', !!on);
+  }
+  function clearSwipeNoSel() {
+    if (swipeNoSelTimer) { clearTimeout(swipeNoSelTimer); swipeNoSelTimer = null; }
+    setSwipeNoSel(false);
   }
   function onStageDown(e) {
     if (UI.page !== 'page-quiz' || !UI.quiz || UI.sheetOpen || SW.animating) return;
@@ -3363,7 +3431,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     SW.dx = 0; SW.dy = 0;
     SW.axis = null;
     SW.drag = false;
+    SW.selectionAtDown = hasTextSelection();
     SW.downT = (window.performance && performance.now) ? performance.now() : Date.now();
+    // 按下瞬间先禁掉题面选词（只影响触摸手势）；若用户是长按要复制，~420ms 后恢复可选
+    if (e.pointerType !== 'mouse') {
+      setSwipeNoSel(true);
+      if (swipeNoSelTimer) clearTimeout(swipeNoSelTimer);
+      swipeNoSelTimer = setTimeout(function () { swipeNoSelTimer = null; setSwipeNoSel(false); }, 420);
+    }
   }
   function cancelSwipeTracking() {
     const wasDrag = SW.drag;
@@ -3371,29 +3446,55 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     SW.id = null;
     SW.axis = null;
     SW.drag = false;
+    SW.selectionAtDown = false;
+    clearSwipeNoSel();
     if (wasDrag) reboundSwipe();
+  }
+  function onWinTouchMove(e) {
+    // 触摸横向拖动时阻止浏览器默认手势（滚动 / 选词），否则系统会发 pointercancel 把切题打断
+    if (!SW.active || SW.axis !== 'h') return;
+    if (e.cancelable) e.preventDefault();
   }
   function onWinMove(e) {
     if (!SW.active || e.pointerId !== SW.id) return;
     if (UI.page !== 'page-quiz' || !UI.quiz || UI.sheetOpen) { cancelSwipeTracking(); return; }
     const dx = e.clientX - SW.x0;
     const dy = e.clientY - SW.y0;
+    const adx = Math.abs(dx), ady = Math.abs(dy);
     const now = (window.performance && performance.now) ? performance.now() : Date.now();
-    if (SW.axis === null) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (Math.abs(dy) > Math.abs(dx)) { SW.axis = 'v'; return; }
-      const sel = window.getSelection ? String(window.getSelection()) : '';
-      if (sel.trim() || (now - SW.downT) > 450) { SW.axis = 'cancelled'; return; }
+    if (SW.axis === null || SW.axis === 'v') {
+      if (adx < 6 && ady < 6) return;
+      // 方向判定：起点轻微上下抖动（手指带一点点纵向分量）时，先给「竖向」判定一个缓冲期，
+      // 只要没超过 ~40px 就允许改判为横向——否则开头几毫秒的抖一下就会把整次手势锁死成滚动，
+      // 后面再怎么横滑都切不了题（答错后内容变长需要滚动时最容易出现）。
+      if (ady > adx) {
+        if (SW.axis === null) SW.axis = 'v';
+        if (ady <= 40) return;
+        // 已经判定为竖向滚动且位移够大：放弃横向滑动（用户就是在上下滚）
+        if (SW.drag) { SW.drag = false; }
+        return;
+      }
+      if (SW.axis === 'v' && ady > 40) return;
+      // 只有“按下时就已经选中了文字”才视为「我想选中文字」而放弃滑动；
+      // 否则横向拖动时手指蹭到题干/选项文字触发的零星选区不能打断切题（这正是答错后能滑、某些题滑不动的原因）
+      if (SW.selectionAtDown || (now - SW.downT) > 450) { SW.axis = 'cancelled'; return; }
       SW.axis = 'h';
       SW.drag = true;
       clearAutoTimer();
+      // 一旦确认是横向滑动，整个拖动过程都保持「不可选」，避免任何文字选区打断手势
+      if (swipeNoSelTimer) { clearTimeout(swipeNoSelTimer); swipeNoSelTimer = null; }
+      setSwipeNoSel(true);
       const el = $('#quizSwipe');
       if (el) el.style.transition = 'none';
     }
     if (SW.axis !== 'h') return;
-    const sel = window.getSelection ? String(window.getSelection()) : '';
-    if (sel.trim()) { cancelSwipeTracking(); return; }
     if (e.cancelable) e.preventDefault();
+    // 横向拖动一开始就把浏览器的文本选区清掉：防止手指划过可复制的题干/选项时选区跟随、把滑动打断
+    if (window.getSelection) {
+      try { const sel = window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); } catch (err) { /* ignore */ }
+    }
+    SW.axis = 'h';
+    SW.drag = true;
     const st = UI.quiz;
     let disp = dx;
     if ((st.idx === 0 && dx > 0) || (st.idx === st.units.length - 1 && dx < 0)) disp = dx * 0.32;
@@ -3407,19 +3508,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function onWinUp(e) {
     if (!SW.active || e.pointerId !== SW.id) return;
+    clearSwipeNoSel();
     const wasDrag = SW.drag;
     const dx = SW.dx, dy = SW.dy, axis = SW.axis;
     SW.active = false;
     SW.id = null;
     SW.axis = null;
     SW.drag = false;
+    SW.selectionAtDown = false;
     if (!wasDrag) return;
     suppressClickUntil = Date.now() + 360;
-    const sel = window.getSelection ? String(window.getSelection()) : '';
-    if (axis !== 'h' || sel.trim()) { reboundSwipe(); return; }
+    if (axis !== 'h') { reboundSwipe(); return; }
     const st = UI.quiz;
     if (!st) { reboundSwipe(); return; }
-    if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) {
       const dir = dx < 0 ? 1 : -1;
       const target = st.idx + dir;
       if (target < 0 || target >= st.units.length) {
@@ -3449,6 +3551,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function onWinCancel(e) {
     if (!SW.active || e.pointerId !== SW.id) return;
+    clearSwipeNoSel();
     cancelSwipeTracking();
   }
 
@@ -3495,8 +3598,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" class="primary-btn" data-action="export-backup">导出备份</button>' +
       '<button type="button" class="ghost-btn" data-action="import-backup">导入备份</button>' +
       '</div>' +
+      '<button type="button" class="ghost-btn" data-action="export-records">只导出做题记录（不含题库）</button>' +
       '<button type="button" class="ghost-btn built-btn" data-action="export-built-html">生成内置题库版 HTML</button>' +
-      '<div class="hint">「导出备份」保存 JSON 数据；「生成内置题库版 HTML」把当前全部题库直接写进新的 HTML 文件，首次打开自动导入，适合换设备或发给别人。换设备或清理浏览器前，请先导出备份。</div>' +
+      '<div class="hint">「导出备份」保存完整 JSON（题库 + 做题记录 + 收藏 + 斩题 + 统计）；「只导出做题记录」体积很小，适合每周备份进度，恢复时题库保持不变；「生成内置题库版 HTML」把题库直接写进新的 HTML 文件，首次打开自动导入。换设备或清理浏览器前，请先导出备份。</div>' +
       '</div>';
 
     html += syncSectionHTML();
@@ -3540,7 +3644,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       renderManage();
       showToast(DB.settings.shuffle ? '乱序练习已开启' : '乱序练习已关闭');
     } else if (action === 'export-backup') {
-      exportBackup();
+      exportBackup(false);
+    } else if (action === 'export-records') {
+      exportBackup(true);
     } else if (action === 'export-built-html') {
       exportBuiltHtml();
     } else if (action === 'import-backup') {
@@ -3660,6 +3766,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     window.addEventListener('pointermove', onWinMove, { passive: false });
     window.addEventListener('pointerup', onWinUp);
     window.addEventListener('pointercancel', onWinCancel);
+    window.addEventListener('touchmove', onWinTouchMove, { passive: false });
+    // 除刷题页的题干/选项/答案/解析外，禁止选中文字（含长按选词菜单）
+    document.addEventListener('selectstart', function (e) {
+      const t = e.target;
+      if (t && t.closest && t.closest('.q-stem, .opt-text, .group-material, .group-opt-text, .ans-value, .analysis-body, input, textarea')) return;
+      e.preventDefault();
+    }, true);
+    document.addEventListener('contextmenu', function (e) {
+      const t = e.target;
+      if (t && t.closest && t.closest('input, textarea')) return;
+      e.preventDefault();
+    }, true);
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', function () { setTimeout(onResize, 120); });
   }
